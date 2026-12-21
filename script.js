@@ -44,6 +44,16 @@ function getNextToken(text) {
     text[0] == ')' ||
     text[0] == '/'
   ) {
+    // hack: dispose of any whitespace after comma
+    if (text[0] == ',' && text.length > 1 && text[1] == ' ') {
+      const next = getNextToken(text.slice(1));
+      return {
+        type: 'op',
+        value: text[0],
+        remainingText: next.remainingText,
+      };
+    }
+
     return {
       type: 'op',
       value: text[0],
@@ -366,7 +376,7 @@ function parsePointAndSlope(text) {
   if (point == null) return null;
   token = getNextToken(point.remainingText);
   if (token == null) return null;
-  if (token.value != ' ' && token.value != ',') return null;
+  if (token.type != 'whitespace' && token.value != ',') return null;
   token = parseNumberOrFraction(token.remainingText);
   if (token == null) return null;
   const m = token.value;
