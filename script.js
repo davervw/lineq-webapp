@@ -333,6 +333,7 @@ function parsePointSlopeForm(text) {
 
   token = getNextToken(token.remainingText);
   if (token == null || token.value != ')') return null;
+  if (token.remainingText != '') return null;
 
   return {
     type: 'point slope',
@@ -379,6 +380,7 @@ function parsePointAndSlope(text) {
   if (token.type != 'whitespace' && token.value != ',') return null;
   token = parseNumberOrFraction(token.remainingText);
   if (token == null) return null;
+  if (token.remainingText != '') return null;
   const m = token.value;
   return {
     type: 'point slope',
@@ -396,6 +398,7 @@ function parseTwoPoints(text) {
   if (token.value != ' ' && token.value != ',') return null;
   const point2 = getPoint(token.remainingText);
   if (point2 == null) return null;
+  if (point2.remainingText != '') return null;
   return {
     type: 'two points',
     x1: point1.x,
