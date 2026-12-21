@@ -610,21 +610,6 @@ function getDetail(parsed) {
   };
 }
 
-function redrawCanvas() {
-  // Fill the 320x200 canvas with very light gray
-  ctx.fillStyle = '#f2f2f2';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = '#000000'; // black
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(160, 0);
-  ctx.lineTo(160, 200);
-  ctx.moveTo(0, 100);
-  ctx.lineTo(320, 100);
-  ctx.stroke();
-}
-
 function getScale(point) {
   if ((0 + point.y).toString() < 8) return 10;
   return (0 + point.y).toString() * 0.8;
@@ -635,6 +620,42 @@ function scalePoint(x, y, ratio) {
   y = 100 - y * ratio;
 
   return { x: x, y: y };
+}
+
+function redrawCanvas() {
+  // Fill the 320x200 canvas with very light gray
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const scale = 10;
+  const ratio = 100 / scale;
+
+  // grid
+  ctx.strokeStyle = '#c0c0c0'; // light gray
+  ctx.beginPath();
+  for (let y = -10; y <= 10; ++y) {
+    const point1 = scalePoint(-16, y, ratio);
+    const point2 = scalePoint(16, y, ratio);
+    ctx.moveTo(point1.x, point1.y);
+    ctx.lineTo(point2.x, point2.y);
+  }
+  for (let x = -16; x <= 16; ++x) {
+    const point1 = scalePoint(x, -10, ratio);
+    const point2 = scalePoint(x, 10, ratio);
+    ctx.moveTo(point1.x, point1.y);
+    ctx.lineTo(point2.x, point2.y);
+  }
+  ctx.stroke();
+
+  // x and y axis
+  ctx.strokeStyle = '#000000'; // black
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(160, 0);
+  ctx.lineTo(160, 200);
+  ctx.moveTo(0, 100);
+  ctx.lineTo(320, 100);
+  ctx.stroke();
 }
 
 // whole or fraction to decimal
@@ -727,7 +748,7 @@ plotButton.addEventListener('click', (event) => {
 });
 
 clearButton.addEventListener('click', (event) => {
-  redrawCanvas(ctx);
+  redrawCanvas();
   equationField.value = '';
   typeDisplay.textContent = '';
   detailDisplay.innerHTML = '';
