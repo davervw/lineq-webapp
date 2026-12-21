@@ -527,9 +527,7 @@ function getDetail(parsed) {
     const standard_mult_slope = formatMultiplier(
       evaluateFractionExpressionToString(`(${parsed.m})(${mult})`)
     );
-    const standard_mult_mx1_sub_y1 = formatMultiplier(
-      evaluateFractionExpressionToString(`(${mult})((${mx1})-(${parsed.y}))`)
-    );
+    const standard_mult_mx1_sub_y1 = evaluateFractionExpressionToString(`(${mult})((${mx1})-(${parsed.y}))`);
     const mult_slope = formatMultiplier(parsed.m);
 
     return {
