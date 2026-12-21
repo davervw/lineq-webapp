@@ -471,7 +471,7 @@ function getDetail(parsed) {
       html: `
       <br>standard: ${mult_a}x${add_mult_b}y=${parsed.c}
       <br>y-intercept: y=${mult_slope}x${add_yoffset}
-      <br>point: (0, ${yoffset}) slope: ${slope}
+      <br>point: (0,${yoffset}) slope: ${slope}
     `,
     };
   }
@@ -501,7 +501,7 @@ function getDetail(parsed) {
         formatMultiplier(mult)
       )}y=${neg_mult_b}
       <br>y-intercept: y=${mult_slope}x+${parsed.b}
-      <br>point: (0, ${parsed.b}) slope: ${parsed.m}
+      <br>point: (0,${parsed.b}) slope: ${parsed.m}
     `,
     };
   }
@@ -591,7 +591,7 @@ function getDetail(parsed) {
       <br>standard: ${standard_mult_slope}x${standard_sub_y}y=${standard_c}
       <br>y-intercept: y=${mult_slope}x${add_y1_sub_mx1}
       <br>point slope: y${sub_y1}=${mult_slope}(x${sub_x1})
-      <br>slope: ${slope} points: (${parsed.x1},${parsed.y1}) (${parsed.x2},${parsed.y2}) (0, ${y1_sub_mx1})
+      <br>slope: ${slope} points: (${parsed.x1},${parsed.y1}) (${parsed.x2},${parsed.y2}) (0,${y1_sub_mx1})
     `,
     };
   }
