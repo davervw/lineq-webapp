@@ -408,6 +408,13 @@ function parseTwoPoints(text) {
   };
 }
 
+function parseSinglePoint(text) {
+  const point = getPoint(text);
+  if (point == null) return null;
+  if (point.remainingText != '') return null;
+  return point;
+}
+
 function parse(text) {
   let form;
 
@@ -424,6 +431,9 @@ function parse(text) {
   if (form != null) return form;
 
   form = parseTwoPoints(text);
+  if (form != null) return form;
+
+  form = parseSinglePoint(text);
   if (form != null) return form;
 
   return null;
@@ -609,6 +619,15 @@ function getDetail(parsed) {
     };
   }
 
+  if (parsed.type == 'point') {
+    return {
+      point: { x: parsed.x, y: parsed.y },
+      html: `
+      <br>point: (${parsed.x},${parsed.y})
+      `,
+    }
+  }
+
   return {
     point: null,
     slope: null,
@@ -627,7 +646,7 @@ function getScale(point) {
 }
 
 function scalePoint(x, y, ratio) {
-  x = 160 - x * ratio;
+  x = 160 + x * ratio;
   y = 100 - y * ratio;
 
   return { x: x, y: y };
@@ -686,21 +705,32 @@ const lineColors = [
 ];
 let colorIndex = 0;
 
-function drawLine(point, slope) {
-  slope = toNumber(slope);
+function plot(point, slope) {
   point = { x: toNumber(point.x), y: toNumber(point.y) };
 
   const scale = getScale(point);
   const ratio = 100 / scale;
+
+  if (slope == null) {
+    const radius = 2.5;
+    const pixel = scalePoint(point.x, point.y, ratio);
+    ctx.fillStyle = lineColors[colorIndex++ % lineColors.length];
+    ctx.beginPath();
+    ctx.arc(pixel.x, pixel.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+
+  slope = toNumber(slope);
 
   // given y-intercept point and slope, figure out leftmost and rightmost points
   // slope=rise/run
   // slope * run = rise
 
   const leftx = -scale * 2;
-  const lefty = point.y - slope * leftx;
+  const lefty = point.y + slope * leftx;
   const rightx = scale * 2;
-  const righty = point.y - slope * rightx;
+  const righty = point.y + slope * rightx;
 
   const leftPlot = scalePoint(leftx, lefty, ratio);
   const rightPlot = scalePoint(rightx, righty, ratio);
@@ -749,12 +779,11 @@ equationField.addEventListener('input', (event) => {
       savePoint = detail.point;
       saveSlope = detail.slope;
     }
-    //drawLine(detail.point, detail.slope);
   }
 });
 
 plotButton.addEventListener('click', (event) => {
-  drawLine(savePoint, saveSlope);
+  plot(savePoint, saveSlope);
 });
 
 clearButton.addEventListener('click', (event) => {
