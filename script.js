@@ -659,9 +659,10 @@ function redrawCanvas() {
 }
 
 // whole or fraction to decimal
-function stringToNumber(s) {
-  if (typeof s !== 'string') s = s.toString();
-  return math.number(math.evaluate(s));
+function toNumber(obj) {
+  if (typeof obj == 'object') return math.number(obj); // fraction
+  if (typeof obj !== 'string') obj = obj.toString(); // number => string
+  return math.number(math.evaluate(obj)); // string
 }
 
 const lineColors = [
@@ -675,12 +676,11 @@ const lineColors = [
 let colorIndex = 0;
 
 function drawLine(point, slope) {
-  slope = stringToNumber(slope);
-  point = { x: stringToNumber(point.x), y: stringToNumber(point.y) };
+  slope = toNumber(slope);
+  point = { x: toNumber(point.x), y: toNumber(point.y) };
 
   const scale = getScale(point);
   const ratio = 100 / scale;
-  console.log(slope, point, scale, ratio);
 
   // given y-intercept point and slope, figure out leftmost and rightmost points
   // slope=rise/run
@@ -693,7 +693,6 @@ function drawLine(point, slope) {
 
   const leftPlot = scalePoint(leftx, lefty, ratio);
   const rightPlot = scalePoint(rightx, righty, ratio);
-  console.log(leftPlot, rightPlot);
 
   ctx.strokeStyle = lineColors[colorIndex++ % lineColors.length];
   ctx.lineWidth = 2;
