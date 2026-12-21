@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Home</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="mathjs.js"></script>
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Line Equations</h1>
+    </main>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Form</th>
+          <th>Sample</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Standard form</td>
+          <td>ax+by=c</td>
+          <td>2x+3y=10</td>
+        </tr>
+        <tr>
+          <td>Y-intercept form</td>
+          <td>y=mx+b</td>
+          <td>y=(-2/3)x+10/3</td>
+        </tr>
+        <tr>
+          <td>Point slope form</td>
+          <td>(y-y1)=m(x-x1)</td>
+          <td>(y-2)=(-2/3)(x-2)</td>
+        </tr>
+        <tr>
+          <td>From point and slope</td>
+          <td>(x1,y1) m</td>
+          <td>(2,2) -2/3</td>
+        </tr>
+        <tr>
+          <td>From two points</td>
+          <td>(x1,y1) (x2,y2)</td>
+          <td>(2,2) (-1,4)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <br />
+    <canvas id="myCanvas" width="320" height="200"></canvas>
+
+    <br />
+    <br />
+    <button id="plot">Plot</button>
+    <button id="clear">Clear</button>
+    <br />
+    <br />
+    <div>
+      Input:
+      <input
+        type="text"
+        id="equation"
+        placeholder="equation or point(s)/slope"
+        width="300"
+      />
+      <span id="type">description</span>
+      <output id="detail"></output>
+    </div>
+    <footer>
+      Line Equations version 0.5 MIT LICENSE
+      <a href="https://github.com/davervw">[source]</a><br />
+      Copyright (c) 2026 by David R. Van Wagner
+    </footer>
+  </body>
+</html>
