@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "start": "servor --reload"
+    "start": "servor --reload",
+    "test": "node --test"
   },
   "dependencies": {
     "mathjs": "^15.3.0",

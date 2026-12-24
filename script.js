@@ -168,6 +168,40 @@ function parseNumberOrFractionInParens(text) {
   return token;
 }
 
+function parseVerticalForm(text) {
+  let token = getNextToken(text);
+  if (token == null || token.value != 'x') return null;
+
+  token = getNextToken(token.remainingText);
+  if (token == null || token.value != '=') return null;
+
+  token = parseNumberOrFraction(token.remainingText);
+  if (token == null || token.type != '#' || token.remainingText != '') return null;
+
+  return {
+    type: 'vertical',
+    x: token.value,
+  };
+}
+
+function parseHorizontalForm(text) {
+  let token = getNextToken(text);
+  if (token == null || token.value != 'y') return null;
+
+  token = getNextToken(token.remainingText);
+  if (token == null || token.value != '=') return null;
+
+  let value = parseNumberOrFraction(token.remainingText);
+  if (value == null) value = parseNumberOrFractionInParens(token.remainingText);
+  if (value == null || value.type != '#' || value.remainingText != '') return null;
+
+  return {
+    type: 'y-intercept',
+    m: '0',
+    b: value.value,
+  };
+}
+
 // parse ax+bx=c
 function parseStandardForm(text) {
   let token, sign, a, b, c;
@@ -418,7 +452,13 @@ function parseSinglePoint(text) {
 function parse(text) {
   let form;
 
+  form = parseVerticalForm(text);
+  if (form != null) return form;
+
   form = parseStandardForm(text);
+  if (form != null) return form;
+
+  form = parseHorizontalForm(text);
   if (form != null) return form;
 
   form = parseYInterceptForm(text);
@@ -469,10 +509,29 @@ function formatAddition(value) {
 }
 
 function getDetail(parsed) {
+  if (parsed.type == 'vertical') {
+    return {
+      point: { x: parsed.x, y: 0 },
+      slope: Infinity,
+      html: `<br>vertical: x=${parsed.x}<br>slope: undefined (infinite)`,
+    };
+  }
+
   if (parsed.type == 'standard') {
     // ax + by = c
     // by = -ax + c
     // y = (-a/b)x + c/b
+
+    if (parsed.b == 0 && parsed.a != 0) {
+      const x = evaluateFractionExpressionToString(
+        `(${parsed.c})/(${parsed.a})`
+      );
+      return {
+        point: { x: x, y: 0 },
+        slope: Infinity,
+        html: `<br>vertical: x=${x}<br>slope: undefined (infinite)`,
+      };
+    }
 
     const slope = evaluateFractionExpressionToString(
       `-(${parsed.a})/(${parsed.b})`
@@ -507,7 +566,8 @@ function getDetail(parsed) {
 
     let mult = 1;
     let slope = math.evaluate(parsed.m);
-    if (slope.d != 1 || slope.s != 1) mult = slope.d * slope.s;
+    if (slope.n != 0 && (slope.d != 1 || slope.s != 1))
+      mult = slope.d * slope.s;
     const standard_mult_slope = formatMultiplier(
       evaluateFractionExpressionToString(`(${parsed.m})(${mult})`)
     );
@@ -546,7 +606,8 @@ function getDetail(parsed) {
 
     let mult = 1;
     let slope = math.evaluate(parsed.m);
-    if (slope.d != 1 || slope.s != 1) mult = slope.d * slope.s;
+    if (slope.n != 0 && (slope.d != 1 || slope.s != 1))
+      mult = slope.d * slope.s;
     const standard_mult_slope = formatMultiplier(
       evaluateFractionExpressionToString(`(${parsed.m})(${mult})`)
     );
@@ -586,7 +647,12 @@ function getDetail(parsed) {
     const run = math.evaluate(`(${parsed.x2})-(${parsed.x1})`);
     if (run.n == 0)
       return {
-        html: `<br>slope: infinite points: (${parsed.x1},${parsed.y1}) (${parsed.x2},${parsed.y2})`,
+        point: { x: parsed.x1, y: parsed.y1 },
+        slope: rise.n == 0 ? null : Infinity,
+        html:
+          rise.n == 0
+            ? `<br>identical points: (${parsed.x1},${parsed.y1}); no unique line`
+            : `<br>vertical: x=${parsed.x1}<br>slope: undefined (infinite) points: (${parsed.x1},${parsed.y1}) (${parsed.x2},${parsed.y2})`,
       };
     const slope = evaluateFractionExpressionToString(`(${rise})/(${run})`);
     const mult_slope = formatMultiplier(slope);
@@ -598,7 +664,10 @@ function getDetail(parsed) {
     const add_y1_sub_mx1 = formatAddition(y1_sub_mx1);
 
     const slope_fraction = math.evaluate(slope);
-    const mult = slope_fraction.d * slope_fraction.s;
+    const mult =
+      slope_fraction.n == 0
+        ? 1
+        : slope_fraction.d * slope_fraction.s;
     const standard_mult_slope = formatMultiplier(
       evaluateFractionExpressionToString(`(${mult})(${slope})`)
     );
@@ -720,6 +789,17 @@ function plot(point, slope) {
     ctx.beginPath();
     ctx.arc(pixel.x, pixel.y, radius, 0, Math.PI * 2);
     ctx.fill();
+    return;
+  }
+
+  if (slope === Infinity) {
+    const pixel = scalePoint(point.x, 0, ratio);
+    ctx.strokeStyle = lineColors[colorIndex++ % lineColors.length];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pixel.x, 0);
+    ctx.lineTo(pixel.x, canvas.height);
+    ctx.stroke();
     return;
   }
 
