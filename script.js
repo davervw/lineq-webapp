@@ -641,8 +641,9 @@ function getDetail(parsed) {
 }
 
 function getScale(point) {
-  if ((0 + point.y).toString() < 8) return 10;
-  return (0 + point.y).toString() * 0.8;
+  // if ((0 + point.y).toString() < 8) return 10;
+  // return (0 + point.y).toString() * 0.8;
+  return 10;
 }
 
 function scalePoint(x, y, ratio) {
