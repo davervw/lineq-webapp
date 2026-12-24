@@ -732,6 +732,7 @@ function redrawCanvas() {
 
   // grid
   ctx.strokeStyle = isDark ? '#555555' : '#c0c0c0';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   for (let y = -10; y <= 10; ++y) {
     const point1 = scalePoint(-16, y, ratio);

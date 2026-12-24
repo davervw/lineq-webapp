@@ -12,12 +12,20 @@ source = source.replace(/^import \{ create, all \} from .*;\r?\n/m, '');
 function createApp() {
   const elements = {};
   const canvasContext = {
+    strokeStyle: '#000000',
+    lineWidth: 1,
+    strokes: [],
     beginPath() {},
     fill() {},
     fillRect() {},
     lineTo() {},
     moveTo() {},
-    stroke() {},
+    stroke() {
+      this.strokes.push({
+        strokeStyle: this.strokeStyle,
+        lineWidth: this.lineWidth,
+      });
+    },
     arc() {},
   };
 
@@ -116,6 +124,22 @@ test('multiple undos restore definitions, and Plot re-adds the displayed definit
   elements.plot.click();
   assert.equal(elements.equation.value, 'y=2');
   assert.equal(elements.undo.disabled, false);
+});
+
+test('redrawing after undo preserves the grid stroke styling', () => {
+  const elements = createApp();
+
+  enterDefinition(elements, 'y=2');
+  elements.plot.click();
+  enterDefinition(elements, 'x=3');
+  elements.plot.click();
+  elements.undo.click();
+
+  assert.deepEqual(elements.canvas.getContext().strokes.slice(-3), [
+    { strokeStyle: '#c0c0c0', lineWidth: 1 },
+    { strokeStyle: '#000000', lineWidth: 1 },
+    { strokeStyle: '#1f77b4', lineWidth: 2 },
+  ]);
 });
 
 test('Plot re-adds an undone point and Clear removes all undo history', () => {
