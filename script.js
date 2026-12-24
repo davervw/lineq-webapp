@@ -654,15 +654,15 @@ function scalePoint(x, y, ratio) {
 }
 
 function redrawCanvas() {
-  // Fill the 320x200 canvas with very light gray
-  ctx.fillStyle = '#f2f2f2';
+  const isDark = document.documentElement.dataset.theme == 'dark';
+  ctx.fillStyle = isDark ? '#292929' : '#f2f2f2';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const scale = 10;
   const ratio = 100 / scale;
 
   // grid
-  ctx.strokeStyle = '#c0c0c0'; // light gray
+  ctx.strokeStyle = isDark ? '#555555' : '#c0c0c0';
   ctx.beginPath();
   for (let y = -10; y <= 10; ++y) {
     const point1 = scalePoint(-16, y, ratio);
@@ -679,7 +679,7 @@ function redrawCanvas() {
   ctx.stroke();
 
   // x and y axis
-  ctx.strokeStyle = '#000000'; // black
+  ctx.strokeStyle = isDark ? '#f2f2f2' : '#000000';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(160, 0);
@@ -705,6 +705,7 @@ const lineColors = [
   '#17becf', // teal
 ];
 let colorIndex = 0;
+const plottedLines = [];
 
 function plot(point, slope) {
   point = { x: toNumber(point.x), y: toNumber(point.y) };
@@ -758,12 +759,30 @@ const typeDisplay = document.getElementById('type');
 const detailDisplay = document.getElementById('detail');
 const plotButton = document.getElementById('plot');
 const clearButton = document.getElementById('clear');
+const themeSelect = document.getElementById('theme');
 
 const canvas = document.getElementById('myCanvas');
 const ctx = canvas.getContext('2d');
-redrawCanvas();
 
 let savePoint, saveSlope;
+
+const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const theme = themeSelect.value == 'system'
+    ? colorScheme.matches ? 'dark' : 'light'
+    : themeSelect.value;
+  document.documentElement.dataset.theme = theme;
+  redrawCanvas();
+  colorIndex = 0;
+  plottedLines.forEach(({ point, slope }) => plot({ ...point }, slope));
+}
+
+themeSelect.addEventListener('change', applyTheme);
+colorScheme.addEventListener('change', () => {
+  if (themeSelect.value == 'system') applyTheme();
+});
+applyTheme();
 
 // listener to respond to changes in Input
 equationField.addEventListener('input', (event) => {
@@ -784,11 +803,15 @@ equationField.addEventListener('input', (event) => {
 });
 
 plotButton.addEventListener('click', (event) => {
-  plot(savePoint, saveSlope);
+  const point = { ...savePoint };
+  plottedLines.push({ point, slope: saveSlope });
+  plot({ ...point }, saveSlope);
 });
 
 clearButton.addEventListener('click', (event) => {
   redrawCanvas();
+  plottedLines.length = 0;
+  colorIndex = 0;
   equationField.value = '';
   typeDisplay.textContent = '';
   detailDisplay.innerHTML = '';

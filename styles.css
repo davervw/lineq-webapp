@@ -1,5 +1,22 @@
 :root {
   --page-pad: 2rem;
+  color-scheme: light;
+  --page-color: #000000;
+  --page-background: #ffffff;
+  --border-color: #dddddd;
+  --header-background: #f4f4f4;
+  --control-background: #ffffff;
+  --control-color: #000000;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page-color: #f2f2f2;
+  --page-background: #181818;
+  --border-color: #555555;
+  --header-background: #292929;
+  --control-background: #292929;
+  --control-color: #f2f2f2;
 }
 
 * {
@@ -9,8 +26,8 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  color: black;
-  background-color: white;
+  color: var(--page-color);
+  background-color: var(--page-background);
 }
 
 main {
@@ -31,13 +48,31 @@ table {
 
 th,
 td {
-  border: 1px solid #dddddd;
+  border: 1px solid var(--border-color);
   padding: 10px;
   text-align: left;
 }
 
 th {
-  background-color: #f4f4f4;
+  background-color: var(--header-background);
+}
+
+canvas {
+  background-color: var(--header-background);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button,
+select,
+input {
+  color: var(--control-color);
+  background-color: var(--control-background);
 }
 
 footer {
@@ -45,8 +80,8 @@ footer {
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: #f4f4f4;
-  border-top: 1px solid #dddddd;
+  background-color: var(--header-background);
+  border-top: 1px solid var(--border-color);
   padding: 1rem var(--page-pad);
   font-size: 0.9rem;
 }
