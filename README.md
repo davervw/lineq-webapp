@@ -4,11 +4,12 @@ Line Equations is an 8th/9th grade (US) algebra topic.  This web app helps demon
 
 [![Open in Bolt](https://bolt.new/static/open-in-bolt.svg)](https://bolt.new/~/stackblitz-davevw-lineq)
 
-This code was developed in JavaScript with HTML and CSS.  Since then there has been two C ports.
+This code was developed in JavaScript with HTML and CSS.  Since then there has been three C ports.
 
 See also
 
 * [lineq-windows](https://github.com/davervw/lineq-windows)
 * [lineq-arduino](https://github.com/davervw/lineq-arduino)
+* [lineq-c64](https://github.com/davervw/lineq-c64)
 
 ![screenshot](media/screenshot.png)
