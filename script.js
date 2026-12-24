@@ -779,7 +779,7 @@ const plottedLines = [];
 function plot(point, slope, lineColor) {
   point = { x: toNumber(point.x), y: toNumber(point.y) };
   const color = lineColor || lineColors[colorIndex % lineColors.length];
-  colorIndex++;
+  if (lineColor == null) colorIndex++;
 
   const scale = getScale(point);
   const ratio = 100 / scale;
@@ -827,6 +827,43 @@ function plot(point, slope, lineColor) {
   ctx.stroke();
 }
 
+function toFraction(value) {
+  return typeof value == 'object' ? value : math.evaluate(value.toString());
+}
+
+function areEquivalentPlots(previous, point, slope) {
+  if (previous.slope == null || slope == null) {
+    return (
+      previous.slope == null &&
+      slope == null &&
+      math.equal(toFraction(previous.point.x), toFraction(point.x)) &&
+      math.equal(toFraction(previous.point.y), toFraction(point.y))
+    );
+  }
+
+  if (previous.slope === Infinity || slope === Infinity) {
+    return (
+      previous.slope === Infinity &&
+      slope === Infinity &&
+      math.equal(toFraction(previous.point.x), toFraction(point.x))
+    );
+  }
+
+  const previousSlope = toFraction(previous.slope);
+  const currentSlope = toFraction(slope);
+  if (!math.equal(previousSlope, currentSlope)) return false;
+
+  const previousIntercept = math.subtract(
+    toFraction(previous.point.y),
+    math.multiply(previousSlope, toFraction(previous.point.x))
+  );
+  const currentIntercept = math.subtract(
+    toFraction(point.y),
+    math.multiply(currentSlope, toFraction(point.x))
+  );
+  return math.equal(previousIntercept, currentIntercept);
+}
+
 //---------------------------------------
 // immediate code
 
@@ -868,8 +905,9 @@ function applyTheme() {
 
 function redrawPlottedLines() {
   redrawCanvas();
-  colorIndex = 0;
-  plottedLines.forEach(({ point, slope }) => plot({ ...point }, slope));
+  plottedLines.forEach(({ point, slope, color }) =>
+    plot({ ...point }, slope, color)
+  );
 }
 
 function updateUndoButton() {
@@ -926,12 +964,26 @@ equationField.addEventListener('keydown', (event) => {
 plotButton.addEventListener('click', (event) => {
   if (savePoint == null) return;
   const point = { ...savePoint };
-  const color = lineColors[colorIndex % lineColors.length];
+  const previousEntry = plottedLines[plottedLines.length - 1];
+  if (previousEntry != null && areEquivalentPlots(previousEntry, point, saveSlope)) {
+    const color = lineColors[colorIndex++ % lineColors.length];
+    previousEntry.point = point;
+    previousEntry.slope = saveSlope;
+    previousEntry.definition = equationField.value;
+    previousEntry.color = color;
+    previousEntry.nextColorIndex = colorIndex;
+    redrawPlottedLines();
+    updateHistory();
+    return;
+  }
+
+  const color = lineColors[colorIndex++ % lineColors.length];
   plottedLines.push({
     point,
     slope: saveSlope,
     definition: equationField.value,
     color,
+    nextColorIndex: colorIndex,
   });
   updateUndoButton();
   plot({ ...point }, saveSlope, color);
@@ -941,6 +993,10 @@ plotButton.addEventListener('click', (event) => {
 undoButton.addEventListener('click', () => {
   if (plottedLines.length == 0) return;
   const removedEntry = plottedLines.pop();
+  colorIndex =
+    plottedLines.length == 0
+      ? 0
+      : plottedLines[plottedLines.length - 1].nextColorIndex;
   equationField.value = removedEntry.definition;
   updateEquationDetails();
   redrawPlottedLines();

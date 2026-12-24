@@ -166,6 +166,34 @@ test('clearing the equation input also clears its description', () => {
   assert.equal(elements.type.textContent, '?');
 });
 
+test('repeated equivalent plots update the history entry and cycle its color', () => {
+  const elements = createApp();
+
+  enterDefinition(elements, 'y=2');
+  elements.plot.click();
+  enterDefinition(elements, '(y-2)=0(x-10)');
+  elements.plot.click();
+  elements.plot.click();
+
+  assert.equal(elements.history.children.length, 1);
+  assert.equal(elements.history.children[0].textContent, '(y-2)=0(x-10)');
+  assert.equal(
+    elements.history.children[0].style.properties['--equation-color'],
+    '#2ca02c',
+  );
+
+  enterDefinition(elements, 'x=3');
+  elements.plot.click();
+  assert.equal(
+    elements.history.children[1].style.properties['--equation-color'],
+    '#ff7f0e',
+  );
+
+  elements.undo.click();
+  assert.equal(elements.equation.value, 'x=3');
+  assert.equal(elements.history.children.length, 1);
+});
+
 test('history shows plotted equations with matching colors and follows undo and clear', () => {
   const elements = createApp();
 
