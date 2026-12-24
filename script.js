@@ -838,6 +838,7 @@ const equationField = document.getElementById('equation');
 const typeDisplay = document.getElementById('type');
 const detailDisplay = document.getElementById('detail');
 const plotButton = document.getElementById('plot');
+const undoButton = document.getElementById('undo');
 const clearButton = document.getElementById('clear');
 const themeSelect = document.getElementById('theme');
 const examples = document.getElementById('examples');
@@ -858,9 +859,17 @@ function applyTheme() {
     ? colorScheme.matches ? 'dark' : 'light'
     : themeSelect.value;
   document.documentElement.dataset.theme = theme;
+  redrawPlottedLines();
+}
+
+function redrawPlottedLines() {
   redrawCanvas();
   colorIndex = 0;
   plottedLines.forEach(({ point, slope }) => plot({ ...point }, slope));
+}
+
+function updateUndoButton() {
+  undoButton.disabled = plottedLines.length == 0;
 }
 
 themeSelect.addEventListener('change', applyTheme);
@@ -869,13 +878,14 @@ colorScheme.addEventListener('change', () => {
 });
 applyTheme();
 
-// listener to respond to changes in Input
-equationField.addEventListener('input', (event) => {
-  const currentText = event.target.value;
+function updateEquationDetails() {
+  const currentText = equationField.value;
   const parsed = parse(currentText);
   if (parsed == null) {
     typeDisplay.textContent = '?';
     detailDisplay.textContent = '';
+    savePoint = null;
+    saveSlope = null;
   } else {
     typeDisplay.textContent = parsed.type;
     const detail = getDetail(parsed);
@@ -883,14 +893,40 @@ equationField.addEventListener('input', (event) => {
     if (detail.point != null) {
       savePoint = detail.point;
       saveSlope = detail.slope;
+    } else {
+      savePoint = null;
+      saveSlope = null;
     }
+  }
+}
+
+equationField.addEventListener('input', updateEquationDetails);
+equationField.addEventListener('keydown', (event) => {
+  if (event.key == 'Enter') {
+    event.preventDefault();
+    plotButton.click();
   }
 });
 
 plotButton.addEventListener('click', (event) => {
+  if (savePoint == null) return;
   const point = { ...savePoint };
-  plottedLines.push({ point, slope: saveSlope });
+  plottedLines.push({
+    point,
+    slope: saveSlope,
+    definition: equationField.value,
+  });
+  updateUndoButton();
   plot({ ...point }, saveSlope);
+});
+
+undoButton.addEventListener('click', () => {
+  if (plottedLines.length == 0) return;
+  const removedEntry = plottedLines.pop();
+  equationField.value = removedEntry.definition;
+  updateEquationDetails();
+  redrawPlottedLines();
+  updateUndoButton();
 });
 
 clearButton.addEventListener('click', (event) => {
@@ -900,4 +936,9 @@ clearButton.addEventListener('click', (event) => {
   equationField.value = '';
   typeDisplay.textContent = '';
   detailDisplay.innerHTML = '';
+  savePoint = null;
+  saveSlope = null;
+  updateUndoButton();
 });
+
+updateUndoButton();
