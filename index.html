@@ -67,24 +67,26 @@
         </table>
       </details>
 
-      <br />
-      <canvas id="myCanvas" width="320" height="200"></canvas>
-
-      <br />
-      <br />
-      <div class="controls">
-        <button id="plot">Plot</button>
-        <button id="undo" disabled>Undo</button>
-        <button id="clear">Clear</button>
-        <label for="theme">Theme</label>
-        <select id="theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+      <div class="plot-layout">
+        <section class="plot-panel" aria-label="Chart and controls">
+          <canvas id="myCanvas" width="320" height="200"></canvas>
+          <div class="controls">
+            <button id="plot">Plot</button>
+            <button id="undo" disabled>Undo</button>
+            <button id="clear">Clear</button>
+            <label for="theme">Theme</label>
+            <select id="theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </section>
+        <section class="plot-history" aria-labelledby="history-heading">
+          <h2 id="history-heading" hidden>Plotted equations</h2>
+          <ul id="history"></ul>
+        </section>
       </div>
-      <br />
-      <br />
       <div>
         Input:
         <input

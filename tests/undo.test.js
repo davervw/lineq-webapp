@@ -30,6 +30,8 @@ function createApp() {
     'clear',
     'theme',
     'examples',
+    'history',
+    'history-heading',
   ]) {
     elements[id] = {
       addEventListener(type, callback) {
@@ -40,6 +42,14 @@ function createApp() {
       },
     };
   }
+  elements.history.children = [];
+  elements['history-heading'].hidden = true;
+  elements.history.replaceChildren = function (...children) {
+    this.children = children;
+  };
+  elements.history.appendChild = function (child) {
+    this.children.push(child);
+  };
   elements.equation.value = '';
   elements.theme.value = 'system';
   elements.canvas = {
@@ -54,6 +64,16 @@ function createApp() {
     documentElement: { dataset: {} },
     getElementById(id) {
       return elements[id] || elements.canvas;
+    },
+    createElement() {
+      return {
+        style: {
+          properties: {},
+          setProperty(name, value) {
+            this.properties[name] = value;
+          },
+        },
+      };
     },
   };
   const window = {
@@ -130,4 +150,49 @@ test('pressing Enter in the equation field plots the current definition', () => 
   assert.equal(elements.undo.disabled, false);
   elements.undo.click();
   assert.equal(elements.equation.value, 'y=2');
+});
+
+test('clearing the equation input also clears its description', () => {
+  const elements = createApp();
+
+  enterDefinition(elements, 'y=2');
+  assert.equal(elements.type.textContent, 'y-intercept');
+
+  enterDefinition(elements, '');
+  assert.equal(elements.type.textContent, '');
+  assert.equal(elements.detail.textContent, '');
+
+  enterDefinition(elements, 'invalid');
+  assert.equal(elements.type.textContent, '?');
+});
+
+test('history shows plotted equations with matching colors and follows undo and clear', () => {
+  const elements = createApp();
+
+  enterDefinition(elements, 'y=2');
+  elements.plot.click();
+  enterDefinition(elements, '(2,2)');
+  elements.plot.click();
+
+  assert.deepEqual(
+    elements.history.children.map(({ textContent }) => textContent),
+    ['y=2', '(2,2)'],
+  );
+  assert.equal(elements['history-heading'].hidden, false);
+  assert.deepEqual(
+    elements.history.children.map(
+      ({ style }) => style.properties['--equation-color'],
+    ),
+    ['#1f77b4', '#d62728'],
+  );
+
+  elements.undo.click();
+  assert.deepEqual(
+    elements.history.children.map(({ textContent }) => textContent),
+    ['y=2'],
+  );
+
+  elements.clear.click();
+  assert.equal(elements.history.children.length, 0);
+  assert.equal(elements['history-heading'].hidden, true);
 });

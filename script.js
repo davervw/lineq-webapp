@@ -776,8 +776,10 @@ const lineColors = [
 let colorIndex = 0;
 const plottedLines = [];
 
-function plot(point, slope) {
+function plot(point, slope, lineColor) {
   point = { x: toNumber(point.x), y: toNumber(point.y) };
+  const color = lineColor || lineColors[colorIndex % lineColors.length];
+  colorIndex++;
 
   const scale = getScale(point);
   const ratio = 100 / scale;
@@ -785,7 +787,7 @@ function plot(point, slope) {
   if (slope == null) {
     const radius = 2.5;
     const pixel = scalePoint(point.x, point.y, ratio);
-    ctx.fillStyle = lineColors[colorIndex++ % lineColors.length];
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(pixel.x, pixel.y, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -794,7 +796,7 @@ function plot(point, slope) {
 
   if (slope === Infinity) {
     const pixel = scalePoint(point.x, 0, ratio);
-    ctx.strokeStyle = lineColors[colorIndex++ % lineColors.length];
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(pixel.x, 0);
@@ -817,7 +819,7 @@ function plot(point, slope) {
   const leftPlot = scalePoint(leftx, lefty, ratio);
   const rightPlot = scalePoint(rightx, righty, ratio);
 
-  ctx.strokeStyle = lineColors[colorIndex++ % lineColors.length];
+  ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(leftPlot.x, leftPlot.y);
@@ -842,6 +844,8 @@ const undoButton = document.getElementById('undo');
 const clearButton = document.getElementById('clear');
 const themeSelect = document.getElementById('theme');
 const examples = document.getElementById('examples');
+const historyList = document.getElementById('history');
+const historyHeading = document.getElementById('history-heading');
 
 const canvas = document.getElementById('myCanvas');
 const ctx = canvas.getContext('2d');
@@ -872,6 +876,17 @@ function updateUndoButton() {
   undoButton.disabled = plottedLines.length == 0;
 }
 
+function updateHistory() {
+  historyHeading.hidden = plottedLines.length == 0;
+  historyList.replaceChildren();
+  plottedLines.forEach(({ definition, color }) => {
+    const item = document.createElement('li');
+    item.textContent = definition;
+    item.style.setProperty('--equation-color', color);
+    historyList.appendChild(item);
+  });
+}
+
 themeSelect.addEventListener('change', applyTheme);
 colorScheme.addEventListener('change', () => {
   if (themeSelect.value == 'system') applyTheme();
@@ -882,7 +897,7 @@ function updateEquationDetails() {
   const currentText = equationField.value;
   const parsed = parse(currentText);
   if (parsed == null) {
-    typeDisplay.textContent = '?';
+    typeDisplay.textContent = currentText.trim() == '' ? '' : '?';
     detailDisplay.textContent = '';
     savePoint = null;
     saveSlope = null;
@@ -911,13 +926,16 @@ equationField.addEventListener('keydown', (event) => {
 plotButton.addEventListener('click', (event) => {
   if (savePoint == null) return;
   const point = { ...savePoint };
+  const color = lineColors[colorIndex % lineColors.length];
   plottedLines.push({
     point,
     slope: saveSlope,
     definition: equationField.value,
+    color,
   });
   updateUndoButton();
-  plot({ ...point }, saveSlope);
+  plot({ ...point }, saveSlope, color);
+  updateHistory();
 });
 
 undoButton.addEventListener('click', () => {
@@ -927,11 +945,13 @@ undoButton.addEventListener('click', () => {
   updateEquationDetails();
   redrawPlottedLines();
   updateUndoButton();
+  updateHistory();
 });
 
 clearButton.addEventListener('click', (event) => {
   redrawCanvas();
   plottedLines.length = 0;
+  updateHistory();
   colorIndex = 0;
   equationField.value = '';
   typeDisplay.textContent = '';

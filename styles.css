@@ -67,11 +67,47 @@ canvas {
   background-color: var(--header-background);
 }
 
+.plot-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.plot-panel {
+  flex: 0 0 auto;
+}
+
+.plot-history {
+  min-width: 12rem;
+}
+
+.plot-history h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.plot-history ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.plot-history li::marker {
+  color: var(--equation-color);
+}
+
 .controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-block: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .plot-layout {
+    flex-wrap: wrap;
+  }
 }
 
 button,
