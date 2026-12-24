@@ -760,9 +760,14 @@ const detailDisplay = document.getElementById('detail');
 const plotButton = document.getElementById('plot');
 const clearButton = document.getElementById('clear');
 const themeSelect = document.getElementById('theme');
+const examples = document.getElementById('examples');
 
 const canvas = document.getElementById('myCanvas');
 const ctx = canvas.getContext('2d');
+
+if (window.matchMedia('(max-width: 600px)').matches) {
+  examples.open = false;
+}
 
 let savePoint, saveSlope;
 

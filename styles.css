@@ -57,6 +57,12 @@ th {
   background-color: var(--header-background);
 }
 
+details > summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  font-weight: bold;
+}
+
 canvas {
   background-color: var(--header-background);
 }
